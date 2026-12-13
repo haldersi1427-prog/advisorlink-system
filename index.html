@@ -1,0 +1,2124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AdvisorLink | Academic Advising Appointment System</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              600: '#2563eb',
+              800: '#1e40af',
+              900: '#1e3a8a',
+              950: '#172554',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Custom scrollbar and subtle transitions */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    .fade-in { animation: fadeIn 0.2s ease-in-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-navy-100 selection:text-navy-900">
+
+  <!-- Toast Notification Banner (Non-blocking feedback) -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Custom Modal Backdrop -->
+  <div id="modal-backdrop" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-40 hidden items-center justify-center p-4">
+    <div id="modal-content" class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-lg w-full overflow-hidden fade-in">
+      <!-- Dynamic modal content injected here -->
+    </div>
+  </div>
+
+  <!-- ================= LOGIN VIEW ================= -->
+  <div id="login-view" class="min-h-screen flex flex-col lg:flex-row">
+    <!-- Left University Branding Panel -->
+    <div class="lg:w-5/12 bg-gradient-to-br from-navy-950 via-navy-900 to-navy-800 text-white p-8 lg:p-12 flex flex-col justify-between">
+      <div>
+        <div class="flex items-center gap-3 mb-8">
+          <div class="w-11 h-11 rounded-xl bg-white/15 backdrop-blur flex items-center justify-center border border-white/20">
+            <i class="fa-solid fa-graduation-cap text-xl text-amber-300"></i>
+          </div>
+          <div>
+            <span class="text-xl font-extrabold tracking-tight block leading-none">AdvisorLink</span>
+            <span class="text-xs text-blue-200 font-medium">University Advising Portal</span>
+          </div>
+        </div>
+
+        <h1 class="text-3xl lg:text-4xl font-extrabold tracking-tight leading-tight mb-4">
+          Streamlined Academic Advising &amp; Appointment Management
+        </h1>
+        <p class="text-blue-100 text-sm lg:text-base leading-relaxed mb-8">
+          Connecting students with their assigned departmental academic advisors. Schedule advising sessions, track approval statuses, and maintain structured academic records.
+        </p>
+
+        <div class="space-y-3 text-sm text-blue-100">
+          <div class="flex items-center gap-3 bg-white/10 rounded-xl p-3 border border-white/10">
+            <i class="fa-solid fa-user-shield text-amber-300 w-5 text-center"></i>
+            <span><strong>Administrator Control:</strong> Authorized student registration &amp; department advisor assignment.</span>
+          </div>
+          <div class="flex items-center gap-3 bg-white/10 rounded-xl p-3 border border-white/10">
+            <i class="fa-solid fa-calendar-check text-emerald-300 w-5 text-center"></i>
+            <span><strong>Advisor Approval Workflow:</strong> Advisors manage departmental slots and accept or reject requests.</span>
+          </div>
+          <div class="flex items-center gap-3 bg-white/10 rounded-xl p-3 border border-white/10">
+            <i class="fa-solid fa-bell text-sky-300 w-5 text-center"></i>
+            <span><strong>Automated Notifications:</strong> Real-time status alerts and post-session advising notes.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-8 pt-6 border-t border-white/15 flex items-center justify-between text-xs text-blue-200">
+        <span>Systems Analysis &amp; Design Project</span>
+        <span>Hanaa Al-Darsi</span>
+      </div>
+    </div>
+
+    <!-- Right Login Form & One-Click Demo Switcher -->
+    <div class="lg:w-7/12 flex items-center justify-center p-6 sm:p-10 lg:p-12">
+      <div class="w-full max-w-md space-y-6">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
+          <h2 class="text-2xl font-bold text-slate-900 mb-1">Sign in to AdvisorLink</h2>
+          <p class="text-sm text-slate-500 mb-6">Enter your university credentials or use a quick demo account below.</p>
+
+          <form id="login-form" class="space-y-4">
+            <div>
+              <label for="login-username" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Username or University ID</label>
+              <div class="relative">
+                <i class="fa-solid fa-user absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                <input id="login-username" type="text" required placeholder="e.g., admin, advisor1, student1"
+                  class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-navy-800 focus:border-navy-800" />
+              </div>
+            </div>
+
+            <div>
+              <label for="login-password" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Password</label>
+              <div class="relative">
+                <i class="fa-solid fa-lock absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                <input id="login-password" type="password" required placeholder="••••••••"
+                  class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-navy-800 focus:border-navy-800" />
+              </div>
+            </div>
+
+            <div id="login-error" class="hidden text-xs font-medium text-rose-600 bg-rose-50 border border-rose-200 rounded-xl p-3"></div>
+
+            <button type="submit"
+              class="w-full py-3 px-4 bg-navy-900 hover:bg-navy-800 text-white font-semibold text-sm rounded-xl shadow-sm transition flex items-center justify-center gap-2 cursor-pointer">
+              <span>Sign In</span>
+              <i class="fa-solid fa-arrow-right text-xs"></i>
+            </button>
+          </form>
+        </div>
+
+        <!-- Quick Demo Login Switcher for Presentation -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Quick Demo Access (1-Click Login)</span>
+            <span class="text-[11px] px-2 py-0.5 rounded-full bg-blue-50 text-navy-900 font-semibold">Evaluation Mode</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button type="button" onclick="quickLogin('admin')"
+              class="text-left p-3 rounded-xl border border-slate-200 hover:border-navy-800 hover:bg-blue-50/50 transition flex items-center gap-3 cursor-pointer">
+              <div class="w-9 h-9 rounded-lg bg-purple-100 text-purple-700 flex items-center justify-center shrink-0">
+                <i class="fa-solid fa-user-tie"></i>
+              </div>
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-slate-900 truncate">Administrator</div>
+                <div class="text-[11px] text-slate-500 truncate">Dr. Sarah Al-Mansoor</div>
+              </div>
+            </button>
+
+            <button type="button" onclick="quickLogin('advisor1')"
+              class="text-left p-3 rounded-xl border border-slate-200 hover:border-navy-800 hover:bg-blue-50/50 transition flex items-center gap-3 cursor-pointer">
+              <div class="w-9 h-9 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                <i class="fa-solid fa-chalkboard-user"></i>
+              </div>
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-slate-900 truncate">Advisor (CS Dept)</div>
+                <div class="text-[11px] text-slate-500 truncate">Dr. Ohood Al-Qahtani</div>
+              </div>
+            </button>
+
+            <button type="button" onclick="quickLogin('advisor2')"
+              class="text-left p-3 rounded-xl border border-slate-200 hover:border-navy-800 hover:bg-blue-50/50 transition flex items-center gap-3 cursor-pointer">
+              <div class="w-9 h-9 rounded-lg bg-teal-100 text-teal-700 flex items-center justify-center shrink-0">
+                <i class="fa-solid fa-chalkboard-user"></i>
+              </div>
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-slate-900 truncate">Advisor (IS Dept)</div>
+                <div class="text-[11px] text-slate-500 truncate">Dr. Eman Saleh</div>
+              </div>
+            </button>
+
+            <button type="button" onclick="quickLogin('student1')"
+              class="text-left p-3 rounded-xl border border-slate-200 hover:border-navy-800 hover:bg-blue-50/50 transition flex items-center gap-3 cursor-pointer">
+              <div class="w-9 h-9 rounded-lg bg-blue-100 text-navy-900 flex items-center justify-center shrink-0">
+                <i class="fa-solid fa-user-graduate"></i>
+              </div>
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-slate-900 truncate">Student (IS Dept)</div>
+                <div class="text-[11px] text-slate-500 truncate">Hanaa Al-Darsi</div>
+              </div>
+            </button>
+          </div>
+          <div class="mt-2.5 pt-2.5 border-t border-slate-100 flex flex-wrap gap-1.5 items-center text-[11px] text-slate-500">
+            <span class="font-semibold text-slate-600">Other Advisors:</span>
+            <button type="button" onclick="quickLogin('advisor3')" class="px-2 py-0.5 rounded-md bg-slate-100 hover:bg-blue-50 hover:text-navy-900 font-medium transition cursor-pointer">Dr. Anfal Al-Osaimi</button>
+            <button type="button" onclick="quickLogin('advisor4')" class="px-2 py-0.5 rounded-md bg-slate-100 hover:bg-blue-50 hover:text-navy-900 font-medium transition cursor-pointer">Dr. Mai Al-Dhaian</button>
+            <button type="button" onclick="quickLogin('advisor5')" class="px-2 py-0.5 rounded-md bg-slate-100 hover:bg-blue-50 hover:text-navy-900 font-medium transition cursor-pointer">Dr. Suha Al-Sindi</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MAIN APP SHELL ================= -->
+  <div id="app-view" class="hidden min-h-screen flex flex-col lg:flex-row">
+    <!-- Mobile Sidebar Overlay -->
+    <div id="sidebar-overlay" onclick="toggleMobileSidebar(false)" class="fixed inset-0 bg-slate-900/50 z-30 hidden lg:hidden"></div>
+
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-68 bg-navy-950 text-white flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out shrink-0">
+      <div>
+        <!-- Brand Header -->
+        <div class="h-16 px-5 flex items-center justify-between border-b border-white/10">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center">
+              <i class="fa-solid fa-graduation-cap text-amber-300"></i>
+            </div>
+            <div>
+              <span class="font-extrabold text-base tracking-tight block leading-none">AdvisorLink</span>
+              <span id="sidebar-role-badge" class="text-[11px] text-blue-300 font-medium">Portal</span>
+            </div>
+          </div>
+          <button onclick="toggleMobileSidebar(false)" class="lg:hidden text-blue-200 hover:text-white p-2">
+            <i class="fa-solid fa-xmark text-lg"></i>
+          </button>
+        </div>
+
+        <!-- User Summary Card -->
+        <div class="p-4 mx-3 mt-4 rounded-xl bg-white/10 border border-white/10">
+          <div class="flex items-center gap-3">
+            <div id="sidebar-avatar" class="w-10 h-10 rounded-full bg-amber-400 text-navy-950 font-bold flex items-center justify-center text-sm shrink-0">
+              HA
+            </div>
+            <div class="min-w-0">
+              <div id="sidebar-user-name" class="text-sm font-bold text-white truncate">User Name</div>
+              <div id="sidebar-user-sub" class="text-xs text-blue-200 truncate">Department</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Navigation Menu -->
+        <nav id="sidebar-nav" class="mt-5 px-3 space-y-1">
+          <!-- Populated dynamically based on role -->
+        </nav>
+      </div>
+
+      <!-- Bottom Actions -->
+      <div class="p-4 border-t border-white/10 space-y-2">
+        <button onclick="resetDemoData()"
+          class="w-full py-2 px-3 rounded-xl text-xs font-medium text-blue-200 hover:text-white hover:bg-white/10 transition flex items-center gap-2.5 cursor-pointer">
+          <i class="fa-solid fa-rotate-left w-4 text-center"></i>
+          <span>Reset Demo Data</span>
+        </button>
+        <button onclick="logout()"
+          class="w-full py-2.5 px-3 rounded-xl text-xs font-semibold text-rose-200 hover:text-white hover:bg-rose-600/80 transition flex items-center gap-2.5 cursor-pointer">
+          <i class="fa-solid fa-right-from-bracket w-4 text-center"></i>
+          <span>Sign Out</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Top Header Bar -->
+      <header class="h-16 bg-white border-b border-slate-200 px-4 sm:px-8 flex items-center justify-between sticky top-0 z-20">
+        <div class="flex items-center gap-3">
+          <button onclick="toggleMobileSidebar(true)" class="lg:hidden p-2.5 rounded-xl text-slate-600 hover:bg-slate-100">
+            <i class="fa-solid fa-bars text-lg"></i>
+          </button>
+          <div>
+            <h1 id="page-title" class="text-lg sm:text-xl font-bold text-slate-900 leading-tight">Dashboard</h1>
+            <p id="page-subtitle" class="text-xs text-slate-500 hidden sm:block">Welcome back to AdvisorLink</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+          <!-- Notification Bell Dropdown Trigger -->
+          <div class="relative">
+            <button id="notif-btn" onclick="toggleNotificationsPanel()"
+              class="relative p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 transition cursor-pointer"
+              aria-label="Notifications">
+              <i class="fa-regular fa-bell text-base"></i>
+              <span id="notif-badge" class="hidden absolute -top-1 -right-1 w-5 h-5 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center">0</span>
+            </button>
+
+            <!-- Notifications Dropdown -->
+            <div id="notif-dropdown" class="hidden absolute right-0 mt-2 w-80 sm:w-96 bg-white rounded-2xl shadow-xl border border-slate-200 z-30 overflow-hidden fade-in">
+              <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-700">System &amp; Email Alerts</span>
+                <button onclick="markAllNotificationsRead()" class="text-xs font-semibold text-navy-900 hover:underline cursor-pointer">Mark all read</button>
+              </div>
+              <div id="notif-list" class="max-h-80 overflow-y-auto divide-y divide-slate-100">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Dynamic Workspace Container -->
+      <main id="workspace" class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto space-y-6">
+        <!-- View content rendered dynamically -->
+      </main>
+    </div>
+  </div>
+
+  <!-- ================= APPLICATION LOGIC & DATA STORE ================= -->
+  <script>
+    const STORAGE_KEY = 'advisorlink_db_v3';
+
+    // Default Seed Data aligned with University Advising Workflow
+    function getSeedData() {
+      return {
+        departments: [
+          { id: 'CS', name: 'Computer Science', code: 'CS' },
+          { id: 'IS', name: 'Information Systems', code: 'IS' },
+          { id: 'SE', name: 'Software Engineering', code: 'SE' }
+        ],
+        users: [
+          {
+            id: 'u-admin',
+            username: 'admin',
+            password: '123',
+            role: 'administrator',
+            name: 'Dr. Sarah Al-Mansoor',
+            email: 's.almansoor@university.edu.sa',
+            departmentId: 'ALL',
+            title: 'Dean of Academic Advising',
+            active: true
+          },
+          {
+            id: 'u-adv1',
+            username: 'advisor1',
+            password: '123',
+            role: 'advisor',
+            name: 'Dr. Ohood Al-Qahtani',
+            email: 'o.alqahtani@university.edu.sa',
+            departmentId: 'CS',
+            office: 'Building 4, Room 212',
+            specialty: 'AI & Systems Analysis',
+            active: true
+          },
+          {
+            id: 'u-adv2',
+            username: 'advisor2',
+            password: '123',
+            role: 'advisor',
+            name: 'Dr. Eman Saleh',
+            email: 'e.saleh@university.edu.sa',
+            departmentId: 'IS',
+            office: 'Building 4, Room 108',
+            specialty: 'Enterprise Systems & Databases',
+            active: true
+          },
+          {
+            id: 'u-adv3',
+            username: 'advisor3',
+            password: '123',
+            role: 'advisor',
+            name: 'Dr. Anfal Al-Osaimi',
+            email: 'a.alosaimi@university.edu.sa',
+            departmentId: 'CS',
+            office: 'Building 4, Room 218',
+            specialty: 'Algorithms & Data Science',
+            active: true
+          },
+          {
+            id: 'u-adv4',
+            username: 'advisor4',
+            password: '123',
+            role: 'advisor',
+            name: 'Dr. Mai Al-Dhaian',
+            email: 'm.aldhaian@university.edu.sa',
+            departmentId: 'SE',
+            office: 'Building 5, Room 304',
+            specialty: 'Software Architecture & Quality',
+            active: true
+          },
+          {
+            id: 'u-adv5',
+            username: 'advisor5',
+            password: '123',
+            role: 'advisor',
+            name: 'Dr. Suha Al-Sindi',
+            email: 's.alsindi@university.edu.sa',
+            departmentId: 'IS',
+            office: 'Building 4, Room 115',
+            specialty: 'Business Intelligence & IS Management',
+            active: true
+          },
+          {
+            id: 'u-stu1',
+            username: 'student1',
+            password: '123',
+            role: 'student',
+            studentId: '446500391',
+            name: 'Hanaa Al-Darsi',
+            email: 'hanaa.aldarsi@student.edu.sa',
+            departmentId: 'IS',
+            advisorId: 'u-adv2',
+            gpa: '4.78',
+            level: 'Level 7',
+            active: true
+          },
+          {
+            id: 'u-stu2',
+            username: 'student2',
+            password: '123',
+            role: 'student',
+            studentId: '446500819',
+            name: 'Reem Al-Zahrani',
+            email: 'reem.alzahrani@student.edu.sa',
+            departmentId: 'CS',
+            advisorId: 'u-adv1',
+            gpa: '4.45',
+            level: 'Level 6',
+            active: true
+          },
+          {
+            id: 'u-stu3',
+            username: 'student3',
+            password: '123',
+            role: 'student',
+            studentId: '446500314',
+            name: 'Noura Al-Ghamdi',
+            email: 'noura.alghamdi@student.edu.sa',
+            departmentId: 'IS',
+            advisorId: 'u-adv2',
+            gpa: '4.32',
+            level: 'Level 5',
+            active: true
+          },
+          {
+            id: 'u-stu4',
+            username: 'student4',
+            password: '123',
+            role: 'student',
+            studentId: '446500640',
+            name: 'Joud Al-Harbi',
+            email: 'joud.alharbi@student.edu.sa',
+            departmentId: 'CS',
+            advisorId: 'u-adv3',
+            gpa: '4.52',
+            level: 'Level 6',
+            active: true
+          },
+          {
+            id: 'u-stu5',
+            username: 'student5',
+            password: '123',
+            role: 'student',
+            studentId: '446500991',
+            name: 'Lama Al-Mutairi',
+            email: 'lama.almutairi@student.edu.sa',
+            departmentId: 'SE',
+            advisorId: 'u-adv4',
+            gpa: '4.60',
+            level: 'Level 8',
+            active: true
+          },
+          {
+            id: 'u-stu6',
+            username: 'student6',
+            password: '123',
+            role: 'student',
+            studentId: '446500728',
+            name: 'Dana Al-Otaibi',
+            email: 'dana.alotaibi@student.edu.sa',
+            departmentId: 'IS',
+            advisorId: 'u-adv5',
+            gpa: '4.25',
+            level: 'Level 5',
+            active: true
+          }
+        ],
+        slots: [
+          { id: 'slot-1', advisorId: 'u-adv1', date: '2026-12-15', startTime: '09:00', endTime: '09:30', status: 'booked' },
+          { id: 'slot-2', advisorId: 'u-adv1', date: '2026-12-15', startTime: '10:00', endTime: '10:30', status: 'pending' },
+          { id: 'slot-3', advisorId: 'u-adv1', date: '2026-12-15', startTime: '11:00', endTime: '11:30', status: 'available' },
+          { id: 'slot-4', advisorId: 'u-adv1', date: '2026-12-16', startTime: '09:30', endTime: '10:00', status: 'available' },
+          { id: 'slot-5', advisorId: 'u-adv1', date: '2026-12-16', startTime: '13:00', endTime: '13:30', status: 'available' },
+          { id: 'slot-6', advisorId: 'u-adv2', date: '2026-12-15', startTime: '10:00', endTime: '10:30', status: 'pending' },
+          { id: 'slot-7', advisorId: 'u-adv2', date: '2026-12-16', startTime: '11:00', endTime: '11:30', status: 'available' },
+          { id: 'slot-8', advisorId: 'u-adv3', date: '2026-12-16', startTime: '10:00', endTime: '10:30', status: 'available' },
+          { id: 'slot-9', advisorId: 'u-adv4', date: '2026-12-17', startTime: '09:00', endTime: '09:30', status: 'available' },
+          { id: 'slot-10', advisorId: 'u-adv5', date: '2026-12-17', startTime: '11:30', endTime: '12:00', status: 'available' }
+        ],
+        appointments: [
+          {
+            id: 'apt-101',
+            studentId: 'u-stu1',
+            advisorId: 'u-adv2',
+            slotId: 'slot-past-1',
+            date: '2026-12-01',
+            startTime: '10:00',
+            endTime: '10:30',
+            topic: 'Graduation Project Topic Selection & IS Study Plan',
+            status: 'completed',
+            rejectionReason: '',
+            sessionNotes: 'Reviewed Level 7 Information Systems study plan. Approved Systems Analysis project proposal (AdvisorLink). Student is on track for honors graduation.',
+            createdAt: '2026-11-28 08:40'
+          },
+          {
+            id: 'apt-102',
+            studentId: 'u-stu1',
+            advisorId: 'u-adv2',
+            slotId: 'slot-6',
+            date: '2026-12-15',
+            startTime: '10:00',
+            endTime: '10:30',
+            topic: 'Next Semester IS Elective Registration Approval',
+            status: 'pending',
+            rejectionReason: '',
+            sessionNotes: '',
+            createdAt: '2026-12-13 11:15'
+          },
+          {
+            id: 'apt-103',
+            studentId: 'u-stu2',
+            advisorId: 'u-adv1',
+            slotId: 'slot-1',
+            date: '2026-12-15',
+            startTime: '09:00',
+            endTime: '09:30',
+            topic: 'Course Add/Drop Consultation',
+            status: 'confirmed',
+            rejectionReason: '',
+            sessionNotes: '',
+            createdAt: '2026-12-12 14:20'
+          },
+          {
+            id: 'apt-104',
+            studentId: 'u-stu3',
+            advisorId: 'u-adv2',
+            slotId: 'slot-2',
+            date: '2026-12-15',
+            startTime: '10:00',
+            endTime: '10:30',
+            topic: 'Summer Internship Credit Requirements',
+            status: 'pending',
+            rejectionReason: '',
+            sessionNotes: '',
+            createdAt: '2026-12-13 09:05'
+          }
+        ],
+        notifications: [
+          {
+            id: 'n-1',
+            userId: 'u-adv2',
+            title: 'New Appointment Request',
+            message: 'Hanaa Al-Darsi (ID: 446500391) requested an appointment on 2026-12-15 at 10:00.',
+            time: 'Today, 11:15 AM',
+            read: false
+          },
+          {
+            id: 'n-2',
+            userId: 'u-stu1',
+            title: 'Request Submitted (Pending)',
+            message: 'Your appointment request with Dr. Eman Saleh for 2026-12-15 (10:00) is awaiting advisor approval.',
+            time: 'Today, 11:15 AM',
+            read: false
+          },
+          {
+            id: 'n-3',
+            userId: 'u-adv2',
+            title: 'New Appointment Request',
+            message: 'Noura Al-Ghamdi requested an appointment on 2026-12-15 at 10:00.',
+            time: 'Today, 09:05 AM',
+            read: false
+          }
+        ]
+      };
+    }
+
+    // State Management
+    let db = loadDB();
+    let currentUser = null;
+    let activeTab = '';
+
+    function loadDB() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          const seed = getSeedData();
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(seed));
+          return seed;
+        }
+        return JSON.parse(raw);
+      } catch (e) {
+        return getSeedData();
+      }
+    }
+
+    function saveDB() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+      } catch (e) {
+        console.error('Storage error:', e);
+      }
+    }
+
+    function resetDemoData() {
+      db = getSeedData();
+      saveDB();
+      showToast('Demo database reset to initial university state.', 'info');
+      if (currentUser) {
+        currentUser = db.users.find(u => u.id === currentUser.id) || null;
+        renderApp();
+      }
+    }
+
+    // Helpers
+    function getDeptName(deptId) {
+      if (deptId === 'ALL') return 'All University Departments';
+      const d = db.departments.find(x => x.id === deptId);
+      return d ? d.name : deptId;
+    }
+
+    function getUserById(id) {
+      return db.users.find(u => u.id === id);
+    }
+
+    function getInitials(name) {
+      return name.split(' ').slice(0, 2).map(n => n[0]).join('').toUpperCase();
+    }
+
+    function addNotification(userId, title, message) {
+      db.notifications.unshift({
+        id: 'n-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        userId,
+        title,
+        message,
+        time: 'Just now',
+        read: false
+      });
+      saveDB();
+      updateNotificationUI();
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        success: 'bg-emerald-900 text-white border-emerald-700',
+        error: 'bg-rose-900 text-white border-rose-700',
+        info: 'bg-navy-900 text-white border-navy-700'
+      };
+      const icons = {
+        success: 'fa-circle-check text-emerald-300',
+        error: 'fa-circle-exclamation text-rose-300',
+        info: 'fa-circle-info text-blue-300'
+      };
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl shadow-lg border text-xs font-medium fade-in ${colors[type] || colors.info}`;
+      toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} text-sm"></i><span class="flex-1">${message}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => toast.remove(), 250);
+      }, 3200);
+    }
+
+    function openModal(html) {
+      const backdrop = document.getElementById('modal-backdrop');
+      const content = document.getElementById('modal-content');
+      content.innerHTML = html;
+      backdrop.classList.remove('hidden');
+      backdrop.classList.add('flex');
+    }
+
+    function closeModal() {
+      const backdrop = document.getElementById('modal-backdrop');
+      backdrop.classList.add('hidden');
+      backdrop.classList.remove('flex');
+    }
+
+    // Status Badge Renderer
+    function renderStatusBadge(status) {
+      const map = {
+        pending: 'bg-amber-50 text-amber-700 border-amber-200',
+        confirmed: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        booked: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        available: 'bg-sky-50 text-sky-700 border-sky-200',
+        rejected: 'bg-rose-50 text-rose-700 border-rose-200',
+        cancelled: 'bg-slate-100 text-slate-600 border-slate-200',
+        completed: 'bg-indigo-50 text-indigo-700 border-indigo-200'
+      };
+      const label = status.charAt(0).toUpperCase() + status.slice(1);
+      return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${map[status] || map.cancelled}">${label}</span>`;
+    }
+
+    // ================= AUTHENTICATION =================
+    document.getElementById('login-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const username = document.getElementById('login-username').value.trim().toLowerCase();
+      const password = document.getElementById('login-password').value.trim();
+      const errBox = document.getElementById('login-error');
+
+      const user = db.users.find(
+        u => (u.username.toLowerCase() === username || (u.studentId && u.studentId === username)) && u.password === password
+      );
+
+      if (!user) {
+        errBox.textContent = 'Invalid credentials. Only administrator-registered university accounts can sign in.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+      if (!user.active) {
+        errBox.textContent = 'This student account is currently deactivated. Please contact the University Administrator.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      errBox.classList.add('hidden');
+      loginAs(user);
+    });
+
+    function quickLogin(username) {
+      const user = db.users.find(u => u.username === username);
+      if (user) {
+        if (!user.active) {
+          user.active = true;
+          saveDB();
+        }
+        loginAs(user);
+      }
+    }
+
+    function loginAs(user) {
+      currentUser = user;
+      document.getElementById('login-view').classList.add('hidden');
+      document.getElementById('app-view').classList.remove('hidden');
+
+      if (user.role === 'administrator') activeTab = 'admin-students';
+      else if (user.role === 'advisor') activeTab = 'advisor-requests';
+      else activeTab = 'student-book';
+
+      renderApp();
+      showToast(`Welcome back, ${user.name}!`);
+    }
+
+    function logout() {
+      currentUser = null;
+      document.getElementById('app-view').classList.add('hidden');
+      document.getElementById('login-view').classList.remove('hidden');
+      document.getElementById('login-username').value = '';
+      document.getElementById('login-password').value = '';
+    }
+
+    function toggleMobileSidebar(open) {
+      const sidebar = document.getElementById('sidebar');
+      const overlay = document.getElementById('sidebar-overlay');
+      if (open) {
+        sidebar.classList.remove('-translate-x-full');
+        overlay.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        overlay.classList.add('hidden');
+      }
+    }
+
+    // ================= NOTIFICATIONS =================
+    function toggleNotificationsPanel() {
+      const dd = document.getElementById('notif-dropdown');
+      dd.classList.toggle('hidden');
+    }
+
+    function markAllNotificationsRead() {
+      if (!currentUser) return;
+      db.notifications.forEach(n => {
+        if (n.userId === currentUser.id) n.read = true;
+      });
+      saveDB();
+      updateNotificationUI();
+    }
+
+    function updateNotificationUI() {
+      if (!currentUser) return;
+      const myNotifs = db.notifications.filter(n => n.userId === currentUser.id);
+      const unreadCount = myNotifs.filter(n => !n.read).length;
+      const badge = document.getElementById('notif-badge');
+      const list = document.getElementById('notif-list');
+
+      if (unreadCount > 0) {
+        badge.textContent = unreadCount;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+
+      if (myNotifs.length === 0) {
+        list.innerHTML = `<div class="p-6 text-center text-xs text-slate-500">No notifications yet.</div>`;
+        return;
+      }
+
+      list.innerHTML = myNotifs.map(n => `
+        <div class="p-3.5 ${n.read ? 'bg-white' : 'bg-blue-50/60'} hover:bg-slate-50 transition">
+          <div class="flex items-start justify-between gap-2">
+            <span class="text-xs font-bold text-slate-900">${n.title}</span>
+            <span class="text-[10px] text-slate-400 shrink-0">${n.time}</span>
+          </div>
+          <p class="text-xs text-slate-600 mt-1 leading-relaxed">${n.message}</p>
+        </div>
+      `).join('');
+    }
+
+    // Close notification dropdown when clicking outside
+    document.addEventListener('click', function (e) {
+      const btn = document.getElementById('notif-btn');
+      const dd = document.getElementById('notif-dropdown');
+      if (btn && dd && !btn.contains(e.target) && !dd.contains(e.target)) {
+        dd.classList.add('hidden');
+      }
+    });
+
+    // ================= NAVIGATION & SHELL RENDERING =================
+    function getNavItems(role) {
+      if (role === 'administrator') {
+        return [
+          { id: 'admin-students', label: 'Register & Assign Students', icon: 'fa-user-plus' },
+          { id: 'admin-advisors', label: 'Advisors & Departments', icon: 'fa-building-user' },
+          { id: 'admin-reports', label: 'Reports & Analytics', icon: 'fa-chart-pie' }
+        ];
+      }
+      if (role === 'advisor') {
+        const pendingCount = db.appointments.filter(a => a.advisorId === currentUser.id && a.status === 'pending').length;
+        return [
+          { id: 'advisor-requests', label: 'Appointment Requests', icon: 'fa-inbox', badge: pendingCount },
+          { id: 'advisor-slots', label: 'Manage Available Slots', icon: 'fa-calendar-days' },
+          { id: 'advisor-students', label: 'My Assigned Students', icon: 'fa-users' }
+        ];
+      }
+      return [
+        { id: 'student-book', label: 'My Advisor & Book Slot', icon: 'fa-calendar-plus' },
+        { id: 'student-history', label: 'Appointments & Notes', icon: 'fa-clock-rotate-left' }
+      ];
+    }
+
+    function switchTab(tabId) {
+      activeTab = tabId;
+      toggleMobileSidebar(false);
+      renderApp();
+    }
+
+    function renderApp() {
+      if (!currentUser) return;
+
+      // Update Sidebar Profile
+      const roleLabels = {
+        administrator: 'University Administrator',
+        advisor: 'Academic Advisor',
+        student: 'University Student'
+      };
+      document.getElementById('sidebar-role-badge').textContent = roleLabels[currentUser.role];
+      document.getElementById('sidebar-avatar').textContent = getInitials(currentUser.name);
+      document.getElementById('sidebar-user-name').textContent = currentUser.name;
+      document.getElementById('sidebar-user-sub').textContent =
+        currentUser.role === 'administrator'
+          ? 'Central Administration'
+          : `${getDeptName(currentUser.departmentId)} Dept`;
+
+      // Render Navigation
+      const navItems = getNavItems(currentUser.role);
+      const navEl = document.getElementById('sidebar-nav');
+      navEl.innerHTML = navItems.map(item => {
+        const isActive = activeTab === item.id;
+        return `
+          <button onclick="switchTab('${item.id}')"
+            class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition cursor-pointer ${
+              isActive
+                ? 'bg-white text-navy-950 shadow-sm'
+                : 'text-blue-100 hover:bg-white/10 hover:text-white'
+            }">
+            <span class="flex items-center gap-3">
+              <i class="fa-solid ${item.icon} w-4 text-center ${isActive ? 'text-navy-900' : 'text-blue-300'}"></i>
+              <span>${item.label}</span>
+            </span>
+            ${item.badge ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isActive ? 'bg-amber-500 text-white' : 'bg-amber-400 text-navy-950'}">${item.badge}</span>` : ''}
+          </button>
+        `;
+      }).join('');
+
+      updateNotificationUI();
+
+      // Render Active View
+      const workspace = document.getElementById('workspace');
+      if (activeTab === 'admin-students') renderAdminStudents(workspace);
+      else if (activeTab === 'admin-advisors') renderAdminAdvisors(workspace);
+      else if (activeTab === 'admin-reports') renderAdminReports(workspace);
+      else if (activeTab === 'advisor-requests') renderAdvisorRequests(workspace);
+      else if (activeTab === 'advisor-slots') renderAdvisorSlots(workspace);
+      else if (activeTab === 'advisor-students') renderAdvisorStudents(workspace);
+      else if (activeTab === 'student-book') renderStudentBook(workspace);
+      else if (activeTab === 'student-history') renderStudentHistory(workspace);
+    }
+
+    // =========================================================================
+    // 1. ADMINISTRATOR VIEWS (FR3, FR11)
+    // =========================================================================
+    function renderAdminStudents(container) {
+      document.getElementById('page-title').textContent = 'Student Registration & Advisor Assignment';
+      document.getElementById('page-subtitle').textContent = 'Authorize university students, assign academic departments, and map each student to an advisor.';
+
+      const students = db.users.filter(u => u.role === 'student');
+      const advisors = db.users.filter(u => u.role === 'advisor');
+
+      container.innerHTML = `
+        <!-- Top Action Bar -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Registered University Students (${students.length})</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Only students registered here can log into AdvisorLink and request sessions with their assigned advisor.</p>
+          </div>
+          <button onclick="openRegisterStudentModal()"
+            class="px-4 py-2.5 bg-navy-900 hover:bg-navy-800 text-white text-xs font-semibold rounded-xl shadow-xs transition flex items-center justify-center gap-2 shrink-0 cursor-pointer">
+            <i class="fa-solid fa-plus"></i>
+            <span>Register New Student</span>
+          </button>
+        </div>
+
+        <!-- Students Table -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  <th class="py-3.5 px-4">Student</th>
+                  <th class="py-3.5 px-4">University ID</th>
+                  <th class="py-3.5 px-4">Department</th>
+                  <th class="py-3.5 px-4">Assigned Academic Advisor</th>
+                  <th class="py-3.5 px-4">Account Status</th>
+                  <th class="py-3.5 px-4 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-xs">
+                ${students.map(stu => {
+                  const adv = getUserById(stu.advisorId);
+                  return `
+                    <tr class="hover:bg-slate-50/80 transition">
+                      <td class="py-3.5 px-4">
+                        <div class="font-bold text-slate-900">${stu.name}</div>
+                        <div class="text-slate-500 text-[11px]">${stu.email} • Username: <code class="bg-slate-100 px-1 rounded">${stu.username}</code></div>
+                      </td>
+                      <td class="py-3.5 px-4 font-mono font-semibold text-slate-700">${stu.studentId}</td>
+                      <td class="py-3.5 px-4">
+                        <span class="px-2.5 py-1 rounded-lg bg-blue-50 text-navy-900 font-semibold">${getDeptName(stu.departmentId)}</span>
+                      </td>
+                      <td class="py-3.5 px-4">
+                        ${adv
+                          ? `<div class="font-semibold text-slate-900">${adv.name}</div><div class="text-[11px] text-slate-500">${adv.office || ''}</div>`
+                          : `<span class="text-rose-600 font-semibold">Unassigned</span>`
+                        }
+                      </td>
+                      <td class="py-3.5 px-4">
+                        ${stu.active
+                          ? `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Authorized</span>`
+                          : `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200"><span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>Suspended</span>`
+                        }
+                      </td>
+                      <td class="py-3.5 px-4 text-right space-x-1.5 whitespace-nowrap">
+                        <button onclick="openEditStudentModal('${stu.id}')"
+                          class="px-2.5 py-1.5 rounded-lg border border-slate-200 hover:border-navy-800 hover:text-navy-900 text-slate-600 font-semibold transition cursor-pointer">
+                          <i class="fa-solid fa-pen-to-square mr-1"></i>Reassign / Edit
+                        </button>
+                        <button onclick="toggleStudentStatus('${stu.id}')"
+                          class="px-2.5 py-1.5 rounded-lg border ${stu.active ? 'border-rose-200 text-rose-600 hover:bg-rose-50' : 'border-emerald-200 text-emerald-700 hover:bg-emerald-50'} font-semibold transition cursor-pointer">
+                          ${stu.active ? 'Suspend' : 'Activate'}
+                        </button>
+                      </td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function openRegisterStudentModal() {
+      const defaultDept = db.departments[0].id;
+      const deptAdvisors = db.users.filter(u => u.role === 'advisor' && u.departmentId === defaultDept);
+
+      openModal(`
+        <div class="p-6 border-b border-slate-200 flex items-center justify-between">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Register &amp; Assign New Student</h3>
+            <p class="text-xs text-slate-500">Create an authorized student account and assign their department advisor.</p>
+          </div>
+          <button onclick="closeModal()" class="text-slate-400 hover:text-slate-700 p-1 cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <form onsubmit="handleRegisterStudent(event)" class="p-6 space-y-4 text-xs">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Full Name *</label>
+              <input id="new-stu-name" type="text" required placeholder="e.g., Sara Al-Qahtani"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-navy-800 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">University Student ID *</label>
+              <input id="new-stu-id" type="text" required placeholder="e.g., 443010922"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-navy-800 focus:outline-none" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">University Email *</label>
+              <input id="new-stu-email" type="email" required placeholder="student@student.edu.sa"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-navy-800 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Login Username *</label>
+              <input id="new-stu-user" type="text" required placeholder="e.g., student5"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-navy-800 focus:outline-none" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Academic Department *</label>
+              <select id="new-stu-dept" onchange="filterAdvisorOptions('new-stu-dept', 'new-stu-adv')"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-navy-800 focus:outline-none">
+                ${db.departments.map(d => `<option value="${d.id}">${d.name} (${d.code})</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Assigned Academic Advisor *</label>
+              <select id="new-stu-adv" required
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-navy-800 focus:outline-none">
+                ${deptAdvisors.map(a => `<option value="${a.id}">${a.name}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Initial Password *</label>
+              <input id="new-stu-pass" type="text" required value="123"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-navy-800 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Academic Level</label>
+              <input id="new-stu-level" type="text" value="Level 5"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-navy-800 focus:outline-none" />
+            </div>
+          </div>
+          <div class="pt-3 flex justify-end gap-2 border-t border-slate-100">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 font-semibold hover:bg-slate-50 cursor-pointer">Cancel</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-navy-900 text-white font-semibold hover:bg-navy-800 cursor-pointer">Authorize &amp; Register Student</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function filterAdvisorOptions(deptSelectId, advSelectId) {
+      const deptId = document.getElementById(deptSelectId).value;
+      const advSelect = document.getElementById(advSelectId);
+      const advisors = db.users.filter(u => u.role === 'advisor' && u.departmentId === deptId);
+      advSelect.innerHTML = advisors.length
+        ? advisors.map(a => `<option value="${a.id}">${a.name}</option>`).join('')
+        : `<option value="">No advisors in this department</option>`;
+    }
+
+    function handleRegisterStudent(e) {
+      e.preventDefault();
+      const name = document.getElementById('new-stu-name').value.trim();
+      const studentId = document.getElementById('new-stu-id').value.trim();
+      const email = document.getElementById('new-stu-email').value.trim();
+      const username = document.getElementById('new-stu-user').value.trim().toLowerCase();
+      const departmentId = document.getElementById('new-stu-dept').value;
+      const advisorId = document.getElementById('new-stu-adv').value;
+      const password = document.getElementById('new-stu-pass').value.trim();
+      const level = document.getElementById('new-stu-level').value.trim() || 'Level 5';
+
+      if (db.users.some(u => u.username.toLowerCase() === username || u.studentId === studentId)) {
+        showToast('Username or University Student ID already exists!', 'error');
+        return;
+      }
+
+      const newStudent = {
+        id: 'u-stu-' + Date.now(),
+        username,
+        password,
+        role: 'student',
+        studentId,
+        name,
+        email,
+        departmentId,
+        advisorId,
+        gpa: '4.00',
+        level,
+        active: true
+      };
+
+      db.users.push(newStudent);
+      saveDB();
+
+      if (advisorId) {
+        addNotification(
+          advisorId,
+          'New Student Assigned',
+          `Administrator assigned ${name} (ID: ${studentId}) to your advising roster.`
+        );
+      }
+
+      closeModal();
+      renderApp();
+      showToast(`Student ${name} registered and assigned successfully.`);
+    }
+
+    function openEditStudentModal(stuId) {
+      const stu = getUserById(stuId);
+      if (!stu) return;
+      const deptAdvisors = db.users.filter(u => u.role === 'advisor' && u.departmentId === stu.departmentId);
+
+      openModal(`
+        <div class="p-6 border-b border-slate-200 flex items-center justify-between">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Edit Student &amp; Advisor Assignment</h3>
+            <p class="text-xs text-slate-500">Update department or reassign academic advisor for ${stu.name}.</p>
+          </div>
+          <button onclick="closeModal()" class="text-slate-400 hover:text-slate-700 p-1 cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <form onsubmit="handleEditStudent(event, '${stu.id}')" class="p-6 space-y-4 text-xs">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Full Name</label>
+            <input id="edit-stu-name" type="text" required value="${stu.name}"
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-navy-800 focus:outline-none" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Academic Department</label>
+              <select id="edit-stu-dept" onchange="filterAdvisorOptions('edit-stu-dept', 'edit-stu-adv')"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-navy-800 focus:outline-none">
+                ${db.departments.map(d => `<option value="${d.id}" ${d.id === stu.departmentId ? 'selected' : ''}>${d.name}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Assigned Academic Advisor</label>
+              <select id="edit-stu-adv" required
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-navy-800 focus:outline-none">
+                ${deptAdvisors.map(a => `<option value="${a.id}" ${a.id === stu.advisorId ? 'selected' : ''}>${a.name}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+          <div class="pt-3 flex justify-end gap-2 border-t border-slate-100">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 font-semibold hover:bg-slate-50 cursor-pointer">Cancel</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-navy-900 text-white font-semibold hover:bg-navy-800 cursor-pointer">Save Changes</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function handleEditStudent(e, stuId) {
+      e.preventDefault();
+      const stu = getUserById(stuId);
+      if (!stu) return;
+      stu.name = document.getElementById('edit-stu-name').value.trim();
+      stu.departmentId = document.getElementById('edit-stu-dept').value;
+      stu.advisorId = document.getElementById('edit-stu-adv').value;
+      saveDB();
+      closeModal();
+      renderApp();
+      showToast('Student assignment updated.');
+    }
+
+    function toggleStudentStatus(stuId) {
+      const stu = getUserById(stuId);
+      if (!stu) return;
+      stu.active = !stu.active;
+      saveDB();
+      renderApp();
+      showToast(`${stu.name}'s access has been ${stu.active ? 'authorized' : 'suspended'}.`, stu.active ? 'success' : 'info');
+    }
+
+    function renderAdminAdvisors(container) {
+      document.getElementById('page-title').textContent = 'Academic Advisors & Departments';
+      document.getElementById('page-subtitle').textContent = 'Manage faculty advisors by academic department and monitor assigned student loads.';
+
+      const advisors = db.users.filter(u => u.role === 'advisor');
+
+      container.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Departmental Academic Advisors (${advisors.length})</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Each advisor only views and approves appointments for students assigned to them within their department.</p>
+          </div>
+          <button onclick="openAddAdvisorModal()"
+            class="px-4 py-2.5 bg-navy-900 hover:bg-navy-800 text-white text-xs font-semibold rounded-xl shadow-xs transition flex items-center justify-center gap-2 shrink-0 cursor-pointer">
+            <i class="fa-solid fa-user-plus"></i>
+            <span>Add Academic Advisor</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          ${advisors.map(adv => {
+            const assignedCount = db.users.filter(u => u.role === 'student' && u.advisorId === adv.id).length;
+            const advAppointments = db.appointments.filter(a => a.advisorId === adv.id);
+            const openSlots = db.slots.filter(s => s.advisorId === adv.id && s.status === 'available').length;
+
+            return `
+              <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs flex flex-col justify-between">
+                <div>
+                  <div class="flex items-start justify-between gap-3 mb-4">
+                    <div class="flex items-center gap-3">
+                      <div class="w-11 h-11 rounded-xl bg-navy-50 text-navy-900 font-bold flex items-center justify-center text-sm border border-navy-100">
+                        ${getInitials(adv.name)}
+                      </div>
+                      <div>
+                        <h3 class="text-sm font-bold text-slate-900">${adv.name}</h3>
+                        <span class="inline-block mt-0.5 px-2 py-0.5 rounded-md bg-blue-50 text-navy-900 text-[11px] font-semibold">
+                          ${getDeptName(adv.departmentId)}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="space-y-2 text-xs text-slate-600 border-t border-slate-100 pt-3">
+                    <div class="flex items-center gap-2"><i class="fa-regular fa-envelope w-4 text-slate-400"></i><span>${adv.email}</span></div>
+                    <div class="flex items-center gap-2"><i class="fa-solid fa-location-dot w-4 text-slate-400"></i><span>${adv.office || 'Faculty Building'}</span></div>
+                    <div class="flex items-center gap-2"><i class="fa-solid fa-key w-4 text-slate-400"></i><span>Login: <code class="bg-slate-100 px-1.5 py-0.5 rounded">${adv.username}</code></span></div>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2 mt-5 pt-4 border-t border-slate-100 text-center">
+                  <div class="bg-slate-50 rounded-xl p-2">
+                    <div class="text-sm font-extrabold text-slate-900">${assignedCount}</div>
+                    <div class="text-[10px] text-slate-500 font-medium">Students</div>
+                  </div>
+                  <div class="bg-slate-50 rounded-xl p-2">
+                    <div class="text-sm font-extrabold text-emerald-700">${openSlots}</div>
+                    <div class="text-[10px] text-slate-500 font-medium">Open Slots</div>
+                  </div>
+                  <div class="bg-slate-50 rounded-xl p-2">
+                    <div class="text-sm font-extrabold text-navy-900">${advAppointments.length}</div>
+                    <div class="text-[10px] text-slate-500 font-medium">Sessions</div>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function openAddAdvisorModal() {
+      openModal(`
+        <div class="p-6 border-b border-slate-200 flex items-center justify-between">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Register Academic Advisor</h3>
+            <p class="text-xs text-slate-500">Add a faculty advisor to an academic department.</p>
+          </div>
+          <button onclick="closeModal()" class="text-slate-400 hover:text-slate-700 p-1 cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <form onsubmit="handleAddAdvisor(event)" class="p-6 space-y-4 text-xs">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Advisor Full Name *</label>
+              <input id="new-adv-name" type="text" required placeholder="e.g., Dr. Maha Al-Subaie"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-navy-800 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Department *</label>
+              <select id="new-adv-dept" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-navy-800 focus:outline-none">
+                ${db.departments.map(d => `<option value="${d.id}">${d.name}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">University Email *</label>
+              <input id="new-adv-email" type="email" required placeholder="advisor@university.edu.sa"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-navy-800 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Office Location *</label>
+              <input id="new-adv-office" type="text" required placeholder="Building 4, Room 215"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-navy-800 focus:outline-none" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Username *</label>
+              <input id="new-adv-user" type="text" required placeholder="e.g., advisor4"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-navy-800 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Password *</label>
+              <input id="new-adv-pass" type="text" required value="123"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-navy-800 focus:outline-none" />
+            </div>
+          </div>
+          <div class="pt-3 flex justify-end gap-2 border-t border-slate-100">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 font-semibold hover:bg-slate-50 cursor-pointer">Cancel</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-navy-900 text-white font-semibold hover:bg-navy-800 cursor-pointer">Add Advisor</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function handleAddAdvisor(e) {
+      e.preventDefault();
+      const name = document.getElementById('new-adv-name').value.trim();
+      const departmentId = document.getElementById('new-adv-dept').value;
+      const email = document.getElementById('new-adv-email').value.trim();
+      const office = document.getElementById('new-adv-office').value.trim();
+      const username = document.getElementById('new-adv-user').value.trim().toLowerCase();
+      const password = document.getElementById('new-adv-pass').value.trim();
+
+      if (db.users.some(u => u.username.toLowerCase() === username)) {
+        showToast('Username already exists!', 'error');
+        return;
+      }
+
+      db.users.push({
+        id: 'u-adv-' + Date.now(),
+        username,
+        password,
+        role: 'advisor',
+        name,
+        email,
+        departmentId,
+        office,
+        active: true
+      });
+      saveDB();
+      closeModal();
+      renderApp();
+      showToast(`Advisor ${name} added to ${getDeptName(departmentId)}.`);
+    }
+
+    function renderAdminReports(container) {
+      document.getElementById('page-title').textContent = 'Reports & System Analytics';
+      document.getElementById('page-subtitle').textContent = 'Department-level advising workload, approval rates, and peak booking insights (FR11).';
+
+      const total = db.appointments.length;
+      const confirmed = db.appointments.filter(a => a.status === 'confirmed' || a.status === 'completed').length;
+      const pending = db.appointments.filter(a => a.status === 'pending').length;
+      const rejected = db.appointments.filter(a => a.status === 'rejected').length;
+      const advisors = db.users.filter(u => u.role === 'advisor');
+
+      // Peak times calculation
+      const timeCounts = {};
+      db.appointments.forEach(a => {
+        timeCounts[a.startTime] = (timeCounts[a.startTime] || 0) + 1;
+      });
+      const sortedTimes = Object.entries(timeCounts).sort((a, b) => b[1] - a[1]);
+
+      container.innerHTML = `
+        <!-- KPI Summary Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Total Requests</span>
+              <span class="w-8 h-8 rounded-lg bg-blue-50 text-navy-900 flex items-center justify-center"><i class="fa-solid fa-calendar-check"></i></span>
+            </div>
+            <div class="text-2xl font-extrabold text-slate-900">${total}</div>
+            <div class="text-xs text-slate-500 mt-1">Across all departments</div>
+          </div>
+
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Approved / Completed</span>
+              <span class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center"><i class="fa-solid fa-check-double"></i></span>
+            </div>
+            <div class="text-2xl font-extrabold text-emerald-700">${confirmed}</div>
+            <div class="text-xs text-slate-500 mt-1">${total ? Math.round((confirmed / total) * 100) : 0}% acceptance rate</div>
+          </div>
+
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Pending Review</span>
+              <span class="w-8 h-8 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center"><i class="fa-solid fa-hourglass-half"></i></span>
+            </div>
+            <div class="text-2xl font-extrabold text-amber-600">${pending}</div>
+            <div class="text-xs text-slate-500 mt-1">Awaiting advisor decision</div>
+          </div>
+
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Declined Requests</span>
+              <span class="w-8 h-8 rounded-lg bg-rose-50 text-rose-700 flex items-center justify-center"><i class="fa-solid fa-ban"></i></span>
+            </div>
+            <div class="text-2xl font-extrabold text-rose-600">${rejected}</div>
+            <div class="text-xs text-slate-500 mt-1">Slots returned to available</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Advisor Workload Breakdown -->
+          <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
+            <h3 class="text-sm font-bold text-slate-900 mb-1">Advisor Workload by Department</h3>
+            <p class="text-xs text-slate-500 mb-5">Assigned student count and total advising sessions handled per advisor.</p>
+            <div class="space-y-4">
+              ${advisors.map(adv => {
+                const count = db.appointments.filter(a => a.advisorId === adv.id).length;
+                const stuCount = db.users.filter(u => u.role === 'student' && u.advisorId === adv.id).length;
+                const pct = total ? Math.max(8, Math.round((count / total) * 100)) : 0;
+                return `
+                  <div>
+                    <div class="flex items-center justify-between text-xs mb-1.5">
+                      <div>
+                        <span class="font-bold text-slate-900">${adv.name}</span>
+                        <span class="text-slate-400 ml-1">(${getDeptName(adv.departmentId)})</span>
+                      </div>
+                      <span class="font-semibold text-slate-700">${count} sessions • ${stuCount} students</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                      <div class="h-full bg-navy-900 rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- Peak Advising Hours -->
+          <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
+            <h3 class="text-sm font-bold text-slate-900 mb-1">Peak Advising Hours</h3>
+            <p class="text-xs text-slate-500 mb-5">Most frequently requested time slots across the university.</p>
+            <div class="space-y-4">
+              ${sortedTimes.length ? sortedTimes.map(([time, count]) => {
+                const pct = total ? Math.round((count / total) * 100) : 0;
+                return `
+                  <div>
+                    <div class="flex items-center justify-between text-xs mb-1.5">
+                      <span class="font-bold text-slate-800"><i class="fa-regular fa-clock text-navy-800 mr-1.5"></i>${time}</span>
+                      <span class="font-semibold text-slate-600">${count} bookings (${pct}%)</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                      <div class="h-full bg-emerald-600 rounded-full" style="width: ${pct}%"></div>
+                    </div>
+                  </div>
+                `;
+              }).join('') : '<p class="text-xs text-slate-500">No appointment data available yet.</p>'}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 2. ACADEMIC ADVISOR VIEWS (FR4, FR8, FR10, FR11, FR13)
+    // =========================================================================
+    function renderAdvisorRequests(container) {
+      document.getElementById('page-title').textContent = 'Appointment Requests & Schedule';
+      document.getElementById('page-subtitle').textContent = `Department: ${getDeptName(currentUser.departmentId)} • Review and approve/reject student requests.`;
+
+      const myAppointments = db.appointments
+        .filter(a => a.advisorId === currentUser.id)
+        .sort((a, b) => (a.status === 'pending' ? -1 : 1));
+
+      const pendingList = myAppointments.filter(a => a.status === 'pending');
+      const otherList = myAppointments.filter(a => a.status !== 'pending');
+
+      container.innerHTML = `
+        <!-- Pending Requests Section -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 sm:p-6">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                <span>Incoming Appointment Requests</span>
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">${pendingList.length} Pending</span>
+              </h2>
+              <p class="text-xs text-slate-500 mt-0.5">Choose whether to accept or reject each appointment request from your assigned students.</p>
+            </div>
+          </div>
+
+          ${pendingList.length === 0 ? `
+            <div class="p-8 text-center rounded-xl bg-slate-50 border border-dashed border-slate-200">
+              <i class="fa-regular fa-circle-check text-2xl text-emerald-500 mb-2"></i>
+              <p class="text-sm font-semibold text-slate-700">No pending appointment requests</p>
+              <p class="text-xs text-slate-500 mt-1">All requests from your assigned students have been reviewed.</p>
+            </div>
+          ` : `
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              ${pendingList.map(apt => {
+                const stu = getUserById(apt.studentId);
+                return `
+                  <div class="rounded-2xl border-2 border-amber-200 bg-amber-50/30 p-4 flex flex-col justify-between gap-4">
+                    <div>
+                      <div class="flex items-start justify-between gap-2">
+                        <div>
+                          <div class="text-sm font-bold text-slate-900">${stu ? stu.name : 'Student'}</div>
+                          <div class="text-[11px] text-slate-500">ID: ${stu ? stu.studentId : ''} • ${stu ? stu.level : ''} • GPA: ${stu ? stu.gpa : ''}</div>
+                        </div>
+                        ${renderStatusBadge(apt.status)}
+                      </div>
+
+                      <div class="mt-3 p-3 rounded-xl bg-white border border-slate-200 text-xs space-y-1.5">
+                        <div class="font-semibold text-navy-900">
+                          <i class="fa-regular fa-calendar mr-1.5"></i>${apt.date} &nbsp;|&nbsp;
+                          <i class="fa-regular fa-clock mr-1.5"></i>${apt.startTime} – ${apt.endTime}
+                        </div>
+                        <div class="text-slate-700"><strong>Topic:</strong> ${apt.topic}</div>
+                      </div>
+                    </div>
+
+                    <div class="flex items-center gap-2 pt-1">
+                      <button onclick="handleAdvisorDecision('${apt.id}', 'accept')"
+                        class="flex-1 py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-check"></i>
+                        <span>Accept Appointment</span>
+                      </button>
+                      <button onclick="openRejectModal('${apt.id}')"
+                        class="flex-1 py-2.5 px-3 rounded-xl bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-xmark"></i>
+                        <span>Reject</span>
+                      </button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `}
+        </div>
+
+        <!-- Confirmed / Past Appointments -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+          <div class="p-5 border-b border-slate-200">
+            <h2 class="text-base font-bold text-slate-900">Confirmed &amp; Past Advising Sessions</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Manage confirmed meetings and record session notes (FR10).</p>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  <th class="py-3 px-4">Student</th>
+                  <th class="py-3 px-4">Date &amp; Time</th>
+                  <th class="py-3 px-4">Topic</th>
+                  <th class="py-3 px-4">Status</th>
+                  <th class="py-3 px-4 text-right">Session Notes</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-xs">
+                ${otherList.map(apt => {
+                  const stu = getUserById(apt.studentId);
+                  return `
+                    <tr class="hover:bg-slate-50/80">
+                      <td class="py-3.5 px-4">
+                        <div class="font-bold text-slate-900">${stu ? stu.name : 'Student'}</div>
+                        <div class="text-[11px] text-slate-500">ID: ${stu ? stu.studentId : ''}</div>
+                      </td>
+                      <td class="py-3.5 px-4 font-medium text-slate-700 whitespace-nowrap">${apt.date}<br><span class="text-slate-500">${apt.startTime} – ${apt.endTime}</span></td>
+                      <td class="py-3.5 px-4 text-slate-700 max-w-xs">${apt.topic}</td>
+                      <td class="py-3.5 px-4">${renderStatusBadge(apt.status)}</td>
+                      <td class="py-3.5 px-4 text-right whitespace-nowrap">
+                        ${(apt.status === 'confirmed' || apt.status === 'completed') ? `
+                          <button onclick="openSessionNotesModal('${apt.id}')"
+                            class="px-3 py-1.5 rounded-xl bg-navy-50 hover:bg-navy-100 text-navy-900 font-semibold transition cursor-pointer">
+                            <i class="fa-solid fa-file-pen mr-1"></i>${apt.sessionNotes ? 'Edit Notes' : 'Complete & Add Notes'}
+                          </button>
+                        ` : `<span class="text-slate-400">—</span>`}
+                      </td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function handleAdvisorDecision(aptId, decision, reason = '') {
+      const apt = db.appointments.find(a => a.id === aptId);
+      if (!apt) return;
+
+      const slot = db.slots.find(s => s.id === apt.slotId);
+      const stu = getUserById(apt.studentId);
+
+      if (decision === 'accept') {
+        apt.status = 'confirmed';
+        if (slot) slot.status = 'booked';
+
+        addNotification(
+          apt.studentId,
+          'Appointment Accepted',
+          `${currentUser.name} accepted your advising appointment on ${apt.date} at ${apt.startTime}.`
+        );
+        showToast(`Appointment with ${stu ? stu.name : 'student'} confirmed.`);
+      } else {
+        apt.status = 'rejected';
+        apt.rejectionReason = reason || 'Advisor unavailable at this time.';
+        if (slot) slot.status = 'available'; // Release slot back to Available
+
+        addNotification(
+          apt.studentId,
+          'Appointment Declined',
+          `${currentUser.name} declined your request for ${apt.date} (${apt.startTime}). Reason: ${apt.rejectionReason}`
+        );
+        showToast('Appointment rejected and time slot reopened.', 'info');
+      }
+
+      saveDB();
+      renderApp();
+    }
+
+    function openRejectModal(aptId) {
+      openModal(`
+        <div class="p-6 border-b border-slate-200 flex items-center justify-between">
+          <h3 class="text-base font-bold text-slate-900">Reject Appointment Request</h3>
+          <button onclick="closeModal()" class="text-slate-400 hover:text-slate-700 p-1 cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <form onsubmit="submitRejectForm(event, '${aptId}')" class="p-6 space-y-4 text-xs">
+          <p class="text-slate-600">The selected time slot will automatically become <strong>Available</strong> again and the student will be notified.</p>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Reason / Suggested Alternative (Optional)</label>
+            <textarea id="reject-reason-input" rows="3" placeholder="e.g., Department council meeting at this hour. Please book Wednesday morning."
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-navy-800 focus:outline-none"></textarea>
+          </div>
+          <div class="pt-3 flex justify-end gap-2 border-t border-slate-100">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 font-semibold hover:bg-slate-50 cursor-pointer">Cancel</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-rose-600 text-white font-semibold hover:bg-rose-700 cursor-pointer">Confirm Rejection</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function submitRejectForm(e, aptId) {
+      e.preventDefault();
+      const reason = document.getElementById('reject-reason-input').value.trim();
+      closeModal();
+      handleAdvisorDecision(aptId, 'reject', reason);
+    }
+
+    function openSessionNotesModal(aptId) {
+      const apt = db.appointments.find(a => a.id === aptId);
+      if (!apt) return;
+      const stu = getUserById(apt.studentId);
+
+      openModal(`
+        <div class="p-6 border-b border-slate-200 flex items-center justify-between">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Advising Session Notes</h3>
+            <p class="text-xs text-slate-500">Student: ${stu ? stu.name : ''} • ${apt.date} (${apt.startTime})</p>
+          </div>
+          <button onclick="closeModal()" class="text-slate-400 hover:text-slate-700 p-1 cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <form onsubmit="saveSessionNotes(event, '${apt.id}')" class="p-6 space-y-4 text-xs">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Session Summary &amp; Recommendations *</label>
+            <textarea id="session-notes-text" rows="4" required placeholder="Enter academic recommendations, approved courses, or action items..."
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-navy-800 focus:outline-none">${apt.sessionNotes || ''}</textarea>
+          </div>
+          <div class="pt-3 flex justify-end gap-2 border-t border-slate-100">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 font-semibold hover:bg-slate-50 cursor-pointer">Cancel</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-navy-900 text-white font-semibold hover:bg-navy-800 cursor-pointer">Save Notes &amp; Mark Completed</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function saveSessionNotes(e, aptId) {
+      e.preventDefault();
+      const apt = db.appointments.find(a => a.id === aptId);
+      if (!apt) return;
+      apt.sessionNotes = document.getElementById('session-notes-text').value.trim();
+      apt.status = 'completed';
+      saveDB();
+
+      addNotification(
+        apt.studentId,
+        'Session Notes Added',
+        `${currentUser.name} recorded advising notes for your session on ${apt.date}.`
+      );
+
+      closeModal();
+      renderApp();
+      showToast('Session notes saved and shared with student.');
+    }
+
+    function renderAdvisorSlots(container) {
+      document.getElementById('page-title').textContent = 'Manage Available Time Slots';
+      document.getElementById('page-subtitle').textContent = 'Publish office hours for students assigned to you in your department (FR4).';
+
+      const mySlots = db.slots
+        .filter(s => s.advisorId === currentUser.id)
+        .sort((a, b) => (a.date + a.startTime).localeCompare(b.date + b.startTime));
+
+      container.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Add Slot Form -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs h-fit">
+            <h2 class="text-sm font-bold text-slate-900 mb-1">Publish New Time Slot</h2>
+            <p class="text-xs text-slate-500 mb-4">Only your assigned students can view and request these slots.</p>
+
+            <form onsubmit="handleAddSlot(event)" class="space-y-3.5 text-xs">
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Date *</label>
+                <input id="slot-date" type="date" required value="2026-12-17"
+                  class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-navy-800 focus:outline-none" />
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">Start Time *</label>
+                  <input id="slot-start" type="time" required value="10:00"
+                    class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-navy-800 focus:outline-none" />
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">End Time *</label>
+                  <input id="slot-end" type="time" required value="10:30"
+                    class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-navy-800 focus:outline-none" />
+                </div>
+              </div>
+              <button type="submit"
+                class="w-full py-2.5 px-4 bg-navy-900 hover:bg-navy-800 text-white font-semibold rounded-xl transition flex items-center justify-center gap-2 cursor-pointer">
+                <i class="fa-solid fa-plus"></i>
+                <span>Add Available Slot</span>
+              </button>
+            </form>
+          </div>
+
+          <!-- Slots List -->
+          <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+            <div class="p-5 border-b border-slate-200 flex items-center justify-between">
+              <h2 class="text-sm font-bold text-slate-900">Your Published Time Slots (${mySlots.length})</h2>
+            </div>
+            <div class="divide-y divide-slate-100">
+              ${mySlots.map(slot => `
+                <div class="p-4 flex items-center justify-between gap-4 hover:bg-slate-50/70 transition text-xs">
+                  <div class="flex items-center gap-3.5">
+                    <div class="w-10 h-10 rounded-xl bg-blue-50 text-navy-900 flex items-center justify-center font-bold">
+                      <i class="fa-regular fa-clock"></i>
+                    </div>
+                    <div>
+                      <div class="font-bold text-slate-900">${slot.date}</div>
+                      <div class="text-slate-500">${slot.startTime} – ${slot.endTime}</div>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-3">
+                    ${renderStatusBadge(slot.status)}
+                    ${slot.status === 'available' ? `
+                      <button onclick="deleteSlot('${slot.id}')" title="Delete unused slot"
+                        class="p-2 rounded-lg text-rose-600 hover:bg-rose-50 transition cursor-pointer">
+                        <i class="fa-solid fa-trash-can"></i>
+                      </button>
+                    ` : ''}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function handleAddSlot(e) {
+      e.preventDefault();
+      const date = document.getElementById('slot-date').value;
+      const startTime = document.getElementById('slot-start').value;
+      const endTime = document.getElementById('slot-end').value;
+
+      if (startTime >= endTime) {
+        showToast('End time must be after start time.', 'error');
+        return;
+      }
+
+      const overlap = db.slots.some(
+        s => s.advisorId === currentUser.id && s.date === date && !(endTime <= s.startTime || startTime >= s.endTime)
+      );
+      if (overlap) {
+        showToast('This time slot overlaps with an existing slot!', 'error');
+        return;
+      }
+
+      db.slots.push({
+        id: 'slot-' + Date.now(),
+        advisorId: currentUser.id,
+        date,
+        startTime,
+        endTime,
+        status: 'available'
+      });
+      saveDB();
+      renderApp();
+      showToast('Available time slot published.');
+    }
+
+    function deleteSlot(slotId) {
+      db.slots = db.slots.filter(s => s.id !== slotId);
+      saveDB();
+      renderApp();
+      showToast('Time slot removed.', 'info');
+    }
+
+    function renderAdvisorStudents(container) {
+      document.getElementById('page-title').textContent = 'My Assigned Students';
+      document.getElementById('page-subtitle').textContent = `Students assigned to you in the ${getDeptName(currentUser.departmentId)} Department (FR13).`;
+
+      const myStudents = db.users.filter(u => u.role === 'student' && u.advisorId === currentUser.id);
+
+      container.innerHTML = `
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+          <div class="p-5 border-b border-slate-200">
+            <h2 class="text-base font-bold text-slate-900">Department Advising Roster (${myStudents.length} Students)</h2>
+            <p class="text-xs text-slate-500 mt-0.5">You have exclusive advising access to students assigned to your roster by the University Administrator.</p>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  <th class="py-3.5 px-4">Student Name</th>
+                  <th class="py-3.5 px-4">University ID</th>
+                  <th class="py-3.5 px-4">Academic Level</th>
+                  <th class="py-3.5 px-4">GPA</th>
+                  <th class="py-3.5 px-4">Total Sessions</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-xs">
+                ${myStudents.map(stu => {
+                  const sessions = db.appointments.filter(a => a.studentId === stu.id && a.advisorId === currentUser.id).length;
+                  return `
+                    <tr class="hover:bg-slate-50/80">
+                      <td class="py-3.5 px-4">
+                        <div class="font-bold text-slate-900">${stu.name}</div>
+                        <div class="text-[11px] text-slate-500">${stu.email}</div>
+                      </td>
+                      <td class="py-3.5 px-4 font-mono font-semibold text-slate-700">${stu.studentId}</td>
+                      <td class="py-3.5 px-4 text-slate-700">${stu.level}</td>
+                      <td class="py-3.5 px-4 font-bold text-navy-900">${stu.gpa} / 5.00</td>
+                      <td class="py-3.5 px-4 font-semibold text-slate-700">${sessions}</td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 3. STUDENT VIEWS (FR5, FR6, FR7, FR9, FR10)
+    // =========================================================================
+    function renderStudentBook(container) {
+      document.getElementById('page-title').textContent = 'My Academic Advisor & Booking';
+      document.getElementById('page-subtitle').textContent = 'View your assigned departmental advisor and request an advising appointment (FR5, FR6).';
+
+      const advisor = getUserById(currentUser.advisorId);
+      if (!advisor) {
+        container.innerHTML = `
+          <div class="bg-white p-8 rounded-2xl border border-slate-200 text-center">
+            <i class="fa-solid fa-user-clock text-3xl text-amber-500 mb-3"></i>
+            <h2 class="text-base font-bold text-slate-900">No Academic Advisor Assigned Yet</h2>
+            <p class="text-xs text-slate-500 mt-1">Please contact the University Administrator to assign your departmental advisor.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const advisorSlots = db.slots
+        .filter(s => s.advisorId === advisor.id)
+        .sort((a, b) => (a.date + a.startTime).localeCompare(b.date + b.startTime));
+
+      container.innerHTML = `
+        <!-- Assigned Advisor Profile Card (Restricted to Assigned Advisor Only) -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="flex items-center gap-4">
+              <div class="w-14 h-14 rounded-2xl bg-navy-900 text-white font-extrabold text-lg flex items-center justify-center shrink-0">
+                ${getInitials(advisor.name)}
+              </div>
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <h2 class="text-lg font-bold text-slate-900">${advisor.name}</h2>
+                  <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-navy-900 border border-blue-200">
+                    Assigned Academic Advisor
+                  </span>
+                </div>
+                <p class="text-xs text-slate-600 mt-1">
+                  <strong>Department:</strong> ${getDeptName(advisor.departmentId)} &nbsp;•&nbsp;
+                  <strong>Office:</strong> ${advisor.office || 'Faculty Building'}
+                </p>
+                <p class="text-xs text-slate-500 mt-0.5">
+                  <i class="fa-regular fa-envelope mr-1"></i>${advisor.email}
+                </p>
+              </div>
+            </div>
+            <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200 text-xs">
+              <div class="text-slate-500">Your Student Profile</div>
+              <div class="font-bold text-slate-900 mt-0.5">${currentUser.name} (${currentUser.studentId})</div>
+              <div class="text-slate-600">${getDeptName(currentUser.departmentId)} • ${currentUser.level}</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Available Time Slots -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs">
+          <div class="mb-5">
+            <h3 class="text-base font-bold text-slate-900">Available Advising Time Slots</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Select an open slot below to submit an appointment request. Your advisor will review and accept or decline the request.</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            ${advisorSlots.map(slot => {
+              const isOpen = slot.status === 'available';
+              return `
+                <div class="p-4 rounded-2xl border ${isOpen ? 'border-slate-200 hover:border-navy-800 bg-white' : 'border-slate-200 bg-slate-50 opacity-75'} transition flex flex-col justify-between gap-3">
+                  <div class="flex items-start justify-between">
+                    <div>
+                      <div class="text-xs font-bold text-slate-900"><i class="fa-regular fa-calendar text-navy-800 mr-1.5"></i>${slot.date}</div>
+                      <div class="text-sm font-extrabold text-navy-900 mt-1">${slot.startTime} – ${slot.endTime}</div>
+                    </div>
+                    ${renderStatusBadge(slot.status)}
+                  </div>
+
+                  ${isOpen ? `
+                    <button onclick="openRequestSlotModal('${slot.id}')"
+                      class="w-full py-2 px-3 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-semibold transition cursor-pointer">
+                      Request Appointment
+                    </button>
+                  ` : `
+                    <button disabled class="w-full py-2 px-3 rounded-xl bg-slate-200 text-slate-500 text-xs font-semibold cursor-not-allowed">
+                      ${slot.status === 'pending' ? 'Pending Approval' : 'Slot Booked'}
+                    </button>
+                  `}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function openRequestSlotModal(slotId, rescheduleAptId = null) {
+      const slot = db.slots.find(s => s.id === slotId);
+      if (!slot || slot.status !== 'available') {
+        showToast('This slot is no longer available. Please pick another time.', 'error');
+        renderApp();
+        return;
+      }
+      const advisor = getUserById(slot.advisorId);
+
+      openModal(`
+        <div class="p-6 border-b border-slate-200 flex items-center justify-between">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">${rescheduleAptId ? 'Reschedule Appointment Request' : 'Request Advising Appointment'}</h3>
+            <p class="text-xs text-slate-500">With ${advisor ? advisor.name : ''} on ${slot.date} (${slot.startTime} – ${slot.endTime})</p>
+          </div>
+          <button onclick="closeModal()" class="text-slate-400 hover:text-slate-700 p-1 cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <form onsubmit="submitAppointmentRequest(event, '${slot.id}', ${rescheduleAptId ? `'${rescheduleAptId}'` : 'null'})" class="p-6 space-y-4 text-xs">
+          <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900">
+            <i class="fa-solid fa-circle-info mr-1.5"></i>
+            Your request will be sent to <strong>${advisor ? advisor.name : 'your advisor'}</strong> with status <strong>Pending</strong> until they accept or reject it.
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Advising Topic / Reason for Meeting *</label>
+            <textarea id="req-topic" rows="3" required placeholder="e.g., Course registration approval, GPA improvement plan, graduation requirements..."
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-navy-800 focus:outline-none"></textarea>
+          </div>
+          <div class="pt-3 flex justify-end gap-2 border-t border-slate-100">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 font-semibold hover:bg-slate-50 cursor-pointer">Cancel</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-navy-900 text-white font-semibold hover:bg-navy-800 cursor-pointer">Submit Request</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function submitAppointmentRequest(e, slotId, rescheduleAptId) {
+      e.preventDefault();
+      const slot = db.slots.find(s => s.id === slotId);
+      // FR6: Double-booking prevention check
+      if (!slot || slot.status !== 'available') {
+        closeModal();
+        showToast('Conflict detected: slot was already taken. Please select another slot.', 'error');
+        renderApp();
+        return;
+      }
+
+      const topic = document.getElementById('req-topic').value.trim();
+
+      // If rescheduling an existing appointment, release the old slot
+      if (rescheduleAptId) {
+        const oldApt = db.appointments.find(a => a.id === rescheduleAptId);
+        if (oldApt) {
+          const oldSlot = db.slots.find(s => s.id === oldApt.slotId);
+          if (oldSlot) oldSlot.status = 'available';
+          oldApt.status = 'cancelled';
+        }
+      }
+
+      slot.status = 'pending';
+      const newApt = {
+        id: 'apt-' + Date.now(),
+        studentId: currentUser.id,
+        advisorId: slot.advisorId,
+        slotId: slot.id,
+        date: slot.date,
+        startTime: slot.startTime,
+        endTime: slot.endTime,
+        topic,
+        status: 'pending',
+        rejectionReason: '',
+        sessionNotes: '',
+        createdAt: 'Just now'
+      };
+      db.appointments.unshift(newApt);
+      saveDB();
+
+      addNotification(
+        slot.advisorId,
+        rescheduleAptId ? 'Rescheduled Appointment Request' : 'New Appointment Request',
+        `${currentUser.name} (${currentUser.studentId}) requested ${slot.date} at ${slot.startTime}. Topic: ${topic}`
+      );
+      addNotification(
+        currentUser.id,
+        'Appointment Request Sent',
+        `Your request for ${slot.date} at ${slot.startTime} is Pending advisor approval.`
+      );
+
+      closeModal();
+      activeTab = 'student-history';
+      renderApp();
+      showToast('Appointment request submitted! Awaiting advisor approval.');
+    }
+
+    function renderStudentHistory(container) {
+      document.getElementById('page-title').textContent = 'My Appointments & Advising Notes';
+      document.getElementById('page-subtitle').textContent = 'Track approval status, cancel or reschedule sessions, and read advisor feedback (FR7, FR10).';
+
+      const myApts = db.appointments.filter(a => a.studentId === currentUser.id);
+
+      container.innerHTML = `
+        <div class="space-y-4">
+          ${myApts.length === 0 ? `
+            <div class="bg-white p-8 rounded-2xl border border-slate-200 text-center">
+              <p class="text-sm font-bold text-slate-800">No appointments yet</p>
+              <button onclick="switchTab('student-book')" class="mt-3 px-4 py-2 rounded-xl bg-navy-900 text-white text-xs font-semibold cursor-pointer">Book Your First Session</button>
+            </div>
+          ` : myApts.map(apt => {
+            const adv = getUserById(apt.advisorId);
+            const canModify = apt.status === 'pending' || apt.status === 'confirmed';
+
+            return `
+              <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-3">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="text-sm font-bold text-slate-900">${apt.date} • ${apt.startTime} – ${apt.endTime}</span>
+                      ${renderStatusBadge(apt.status)}
+                    </div>
+                    <div class="text-xs text-slate-500 mt-0.5">Advisor: <strong>${adv ? adv.name : ''}</strong> (${getDeptName(currentUser.departmentId)})</div>
+                  </div>
+
+                  ${canModify ? `
+                    <div class="flex items-center gap-2">
+                      <button onclick="openReschedulePicker('${apt.id}')"
+                        class="px-3 py-1.5 rounded-xl border border-slate-200 hover:border-navy-800 text-slate-700 hover:text-navy-900 text-xs font-semibold transition cursor-pointer">
+                        <i class="fa-solid fa-calendar-day mr-1"></i>Reschedule
+                      </button>
+                      <button onclick="cancelStudentAppointment('${apt.id}')"
+                        class="px-3 py-1.5 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-semibold transition cursor-pointer">
+                        Cancel
+                      </button>
+                    </div>
+                  ` : ''}
+                </div>
+
+                <div class="text-xs text-slate-700 bg-slate-50 p-3 rounded-xl border border-slate-100">
+                  <strong>Topic:</strong> ${apt.topic}
+                </div>
+
+                ${apt.status === 'rejected' && apt.rejectionReason ? `
+                  <div class="text-xs text-rose-800 bg-rose-50 p-3 rounded-xl border border-rose-200">
+                    <strong>Advisor Rejection Note:</strong> ${apt.rejectionReason}
+                  </div>
+                ` : ''}
+
+                ${apt.sessionNotes ? `
+                  <div class="text-xs text-indigo-950 bg-indigo-50/70 p-3.5 rounded-xl border border-indigo-200">
+                    <div class="font-bold text-indigo-900 mb-1"><i class="fa-solid fa-clipboard-check mr-1.5"></i>Advisor Session Notes:</div>
+                    <p class="leading-relaxed">${apt.sessionNotes}</p>
+                  </div>
+                ` : ''}
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function cancelStudentAppointment(aptId) {
+      const apt = db.appointments.find(a => a.id === aptId);
+      if (!apt) return;
+
+      apt.status = 'cancelled';
+      const slot = db.slots.find(s => s.id === apt.slotId);
+      if (slot) slot.status = 'available';
+
+      saveDB();
+      addNotification(
+        apt.advisorId,
+        'Appointment Cancelled by Student',
+        `${currentUser.name} cancelled the appointment on ${apt.date} at ${apt.startTime}. The slot is now available.`
+      );
+      renderApp();
+      showToast('Appointment cancelled and time slot released.', 'info');
+    }
+
+    function openReschedulePicker(aptId) {
+      const openSlots = db.slots.filter(s => s.advisorId === currentUser.advisorId && s.status === 'available');
+      if (openSlots.length === 0) {
+        showToast('No other open slots are currently available from your advisor.', 'error');
+        return;
+      }
+
+      openModal(`
+        <div class="p-6 border-b border-slate-200 flex items-center justify-between">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Select New Time Slot</h3>
+            <p class="text-xs text-slate-500">Rescheduling releases your current slot and submits a new Pending request.</p>
+          </div>
+          <button onclick="closeModal()" class="text-slate-400 hover:text-slate-700 p-1 cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="p-6 space-y-2.5 max-h-80 overflow-y-auto text-xs">
+          ${openSlots.map(s => `
+            <button onclick="openRequestSlotModal('${s.id}', '${aptId}')"
+              class="w-full p-3.5 rounded-xl border border-slate-200 hover:border-navy-800 hover:bg-blue-50/50 flex items-center justify-between transition cursor-pointer">
+              <span class="font-bold text-slate-900">${s.date} • ${s.startTime} – ${s.endTime}</span>
+              <span class="text-navy-900 font-semibold">Select <i class="fa-solid fa-arrow-right ml-1"></i></span>
+            </button>
+          `).join('')}
+        </div>
+      `);
+    }
+  </script>
+</body>
+</html>
